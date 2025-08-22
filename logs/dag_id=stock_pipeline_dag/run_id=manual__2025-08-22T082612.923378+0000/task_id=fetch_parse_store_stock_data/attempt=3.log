@@ -1,0 +1,142 @@
+[2025-08-22T08:44:00.034+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2025-08-22T08:44:00.068+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: stock_pipeline_dag.fetch_parse_store_stock_data manual__2025-08-22T08:26:12.923378+00:00 [queued]>
+[2025-08-22T08:44:00.074+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: stock_pipeline_dag.fetch_parse_store_stock_data manual__2025-08-22T08:26:12.923378+00:00 [queued]>
+[2025-08-22T08:44:00.074+0000] {taskinstance.py:2306} INFO - Starting attempt 3 of 3
+[2025-08-22T08:44:00.083+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): fetch_parse_store_stock_data> on 2025-08-22 08:26:12.923378+00:00
+[2025-08-22T08:44:00.090+0000] {standard_task_runner.py:90} INFO - Running: ['airflow', 'tasks', 'run', 'stock_pipeline_dag', 'fetch_parse_store_stock_data', 'manual__2025-08-22T08:26:12.923378+00:00', '--job-id', '11', '--raw', '--subdir', 'DAGS_FOLDER/stock_pipeline_dag.py', '--cfg-path', '/tmp/tmpdw2_ak_6']
+[2025-08-22T08:44:00.093+0000] {logging_mixin.py:188} WARNING - /home/airflow/.local/lib/python3.12/site-packages/airflow/task/task_runner/standard_task_runner.py:61 DeprecationWarning: This process (pid=247) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2025-08-22T08:44:00.093+0000] {standard_task_runner.py:91} INFO - Job 11: Subtask fetch_parse_store_stock_data
+[2025-08-22T08:44:00.093+0000] {standard_task_runner.py:63} INFO - Started process 248 to run task
+[2025-08-22T08:44:00.143+0000] {task_command.py:426} INFO - Running <TaskInstance: stock_pipeline_dag.fetch_parse_store_stock_data manual__2025-08-22T08:26:12.923378+00:00 [running]> on host 209a2b7a1ca0
+[2025-08-22T08:44:00.209+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='stock_pipeline_dag' AIRFLOW_CTX_TASK_ID='fetch_parse_store_stock_data' AIRFLOW_CTX_EXECUTION_DATE='2025-08-22T08:26:12.923378+00:00' AIRFLOW_CTX_TRY_NUMBER='3' AIRFLOW_CTX_DAG_RUN_ID='manual__2025-08-22T08:26:12.923378+00:00'
+[2025-08-22T08:44:00.210+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2025-08-22T08:44:00.236+0000] {stock_pipeline_dag.py:51} INFO - Starting data pipeline for symbols: ['AAPL', 'MSFT', 'GOOGL']
+[2025-08-22T08:44:00.236+0000] {stock_pipeline_dag.py:52} INFO - Database config: ***:5432/stocks
+[2025-08-22T08:44:00.237+0000] {stock_pipeline_dag.py:58} INFO - Processing AAPL
+[2025-08-22T08:44:00.237+0000] {logging_mixin.py:188} INFO - Fetching data for AAPL (Attempt 1/3)...
+[2025-08-22T08:44:01.261+0000] {logging_mixin.py:188} INFO - Error fetching data for AAPL: An unexpected error occurred for AAPL: Alpha Vantage API Information/Demo Key Notice for AAPL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:01.262+0000] {logging_mixin.py:188} INFO - Retrying in 5 seconds...
+[2025-08-22T08:44:08.995+0000] {logging_mixin.py:188} INFO - Fetching data for AAPL (Attempt 2/3)...
+[2025-08-22T08:44:09.327+0000] {logging_mixin.py:188} INFO - Error fetching data for AAPL: An unexpected error occurred for AAPL: Alpha Vantage API Information/Demo Key Notice for AAPL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:09.327+0000] {logging_mixin.py:188} INFO - Retrying in 10 seconds...
+[2025-08-22T08:44:19.329+0000] {logging_mixin.py:188} INFO - Fetching data for AAPL (Attempt 3/3)...
+[2025-08-22T08:44:20.149+0000] {logging_mixin.py:188} INFO - Error fetching data for AAPL: An unexpected error occurred for AAPL: Alpha Vantage API Information/Demo Key Notice for AAPL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:20.150+0000] {stock_pipeline_dag.py:71} ERROR - Failed AAPL: Failed to fetch data for AAPL after 3 attempts: An unexpected error occurred for AAPL: Alpha Vantage API Information/Demo Key Notice for AAPL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+Traceback (most recent call last):
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 56, in fetch_alpha_data
+    raise ApiLimitError(f"Alpha Vantage API Information/Demo Key Notice for {symbol}: {data['Information']}")
+scripts.stock_retriever.ApiLimitError: Alpha Vantage API Information/Demo Key Notice for AAPL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 146, in fetch_with_retry
+    data = fetch_alpha_data(symbol, api_key, outputsize)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 118, in fetch_alpha_data
+    raise RuntimeError(f"An unexpected error occurred for {symbol}: {e}")
+RuntimeError: An unexpected error occurred for AAPL: Alpha Vantage API Information/Demo Key Notice for AAPL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/airflow/dags/stock_pipeline_dag.py", line 59, in fetch_parse_store_stock_data
+    records = fetch_with_retry(
+              ^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 156, in fetch_with_retry
+    raise RuntimeError(f"Failed to fetch data for {symbol} after {max_attempts} attempts: {e}")
+RuntimeError: Failed to fetch data for AAPL after 3 attempts: An unexpected error occurred for AAPL: Alpha Vantage API Information/Demo Key Notice for AAPL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:20.158+0000] {stock_pipeline_dag.py:58} INFO - Processing MSFT
+[2025-08-22T08:44:20.159+0000] {logging_mixin.py:188} INFO - Fetching data for MSFT (Attempt 1/3)...
+[2025-08-22T08:44:20.508+0000] {logging_mixin.py:188} INFO - Error fetching data for MSFT: An unexpected error occurred for MSFT: Alpha Vantage API Information/Demo Key Notice for MSFT: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:20.509+0000] {logging_mixin.py:188} INFO - Retrying in 5 seconds...
+[2025-08-22T08:44:25.511+0000] {logging_mixin.py:188} INFO - Fetching data for MSFT (Attempt 2/3)...
+[2025-08-22T08:44:25.990+0000] {logging_mixin.py:188} INFO - Error fetching data for MSFT: An unexpected error occurred for MSFT: Alpha Vantage API Information/Demo Key Notice for MSFT: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:25.990+0000] {logging_mixin.py:188} INFO - Retrying in 10 seconds...
+[2025-08-22T08:44:35.992+0000] {logging_mixin.py:188} INFO - Fetching data for MSFT (Attempt 3/3)...
+[2025-08-22T08:44:36.703+0000] {logging_mixin.py:188} INFO - Error fetching data for MSFT: An unexpected error occurred for MSFT: Alpha Vantage API Information/Demo Key Notice for MSFT: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:36.704+0000] {stock_pipeline_dag.py:71} ERROR - Failed MSFT: Failed to fetch data for MSFT after 3 attempts: An unexpected error occurred for MSFT: Alpha Vantage API Information/Demo Key Notice for MSFT: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+Traceback (most recent call last):
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 56, in fetch_alpha_data
+    raise ApiLimitError(f"Alpha Vantage API Information/Demo Key Notice for {symbol}: {data['Information']}")
+scripts.stock_retriever.ApiLimitError: Alpha Vantage API Information/Demo Key Notice for MSFT: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 146, in fetch_with_retry
+    data = fetch_alpha_data(symbol, api_key, outputsize)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 118, in fetch_alpha_data
+    raise RuntimeError(f"An unexpected error occurred for {symbol}: {e}")
+RuntimeError: An unexpected error occurred for MSFT: Alpha Vantage API Information/Demo Key Notice for MSFT: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/airflow/dags/stock_pipeline_dag.py", line 59, in fetch_parse_store_stock_data
+    records = fetch_with_retry(
+              ^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 156, in fetch_with_retry
+    raise RuntimeError(f"Failed to fetch data for {symbol} after {max_attempts} attempts: {e}")
+RuntimeError: Failed to fetch data for MSFT after 3 attempts: An unexpected error occurred for MSFT: Alpha Vantage API Information/Demo Key Notice for MSFT: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:36.708+0000] {stock_pipeline_dag.py:58} INFO - Processing GOOGL
+[2025-08-22T08:44:36.709+0000] {logging_mixin.py:188} INFO - Fetching data for GOOGL (Attempt 1/3)...
+[2025-08-22T08:44:35.247+0000] {logging_mixin.py:188} INFO - Error fetching data for GOOGL: An unexpected error occurred for GOOGL: Alpha Vantage API Information/Demo Key Notice for GOOGL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:35.247+0000] {logging_mixin.py:188} INFO - Retrying in 5 seconds...
+[2025-08-22T08:44:44.851+0000] {logging_mixin.py:188} INFO - Fetching data for GOOGL (Attempt 2/3)...
+[2025-08-22T08:44:45.252+0000] {logging_mixin.py:188} INFO - Error fetching data for GOOGL: An unexpected error occurred for GOOGL: Alpha Vantage API Information/Demo Key Notice for GOOGL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:45.253+0000] {logging_mixin.py:188} INFO - Retrying in 10 seconds...
+[2025-08-22T08:44:55.255+0000] {logging_mixin.py:188} INFO - Fetching data for GOOGL (Attempt 3/3)...
+[2025-08-22T08:44:56.036+0000] {logging_mixin.py:188} INFO - Error fetching data for GOOGL: An unexpected error occurred for GOOGL: Alpha Vantage API Information/Demo Key Notice for GOOGL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:56.037+0000] {stock_pipeline_dag.py:71} ERROR - Failed GOOGL: Failed to fetch data for GOOGL after 3 attempts: An unexpected error occurred for GOOGL: Alpha Vantage API Information/Demo Key Notice for GOOGL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+Traceback (most recent call last):
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 56, in fetch_alpha_data
+    raise ApiLimitError(f"Alpha Vantage API Information/Demo Key Notice for {symbol}: {data['Information']}")
+scripts.stock_retriever.ApiLimitError: Alpha Vantage API Information/Demo Key Notice for GOOGL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 146, in fetch_with_retry
+    data = fetch_alpha_data(symbol, api_key, outputsize)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 118, in fetch_alpha_data
+    raise RuntimeError(f"An unexpected error occurred for {symbol}: {e}")
+RuntimeError: An unexpected error occurred for GOOGL: Alpha Vantage API Information/Demo Key Notice for GOOGL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/airflow/dags/stock_pipeline_dag.py", line 59, in fetch_parse_store_stock_data
+    records = fetch_with_retry(
+              ^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 156, in fetch_with_retry
+    raise RuntimeError(f"Failed to fetch data for {symbol} after {max_attempts} attempts: {e}")
+RuntimeError: Failed to fetch data for GOOGL after 3 attempts: An unexpected error occurred for GOOGL: Alpha Vantage API Information/Demo Key Notice for GOOGL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.
+[2025-08-22T08:44:56.041+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2025-08-22T08:44:56.042+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/stock_pipeline_dag.py", line 75, in fetch_parse_store_stock_data
+    raise RuntimeError(f"Pipeline failed for symbols: {json.dumps(failures)}")
+RuntimeError: Pipeline failed for symbols: {"AAPL": "Failed to fetch data for AAPL after 3 attempts: An unexpected error occurred for AAPL: Alpha Vantage API Information/Demo Key Notice for AAPL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.", "MSFT": "Failed to fetch data for MSFT after 3 attempts: An unexpected error occurred for MSFT: Alpha Vantage API Information/Demo Key Notice for MSFT: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.", "GOOGL": "Failed to fetch data for GOOGL after 3 attempts: An unexpected error occurred for GOOGL: Alpha Vantage API Information/Demo Key Notice for GOOGL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits."}
+[2025-08-22T08:44:56.052+0000] {taskinstance.py:1206} INFO - Marking task as FAILED. dag_id=stock_pipeline_dag, task_id=fetch_parse_store_stock_data, run_id=manual__2025-08-22T08:26:12.923378+00:00, execution_date=20250822T082612, start_date=20250822T084400, end_date=20250822T084456
+[2025-08-22T08:44:56.060+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 11 for task fetch_parse_store_stock_data (Pipeline failed for symbols: {"AAPL": "Failed to fetch data for AAPL after 3 attempts: An unexpected error occurred for AAPL: Alpha Vantage API Information/Demo Key Notice for AAPL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.", "MSFT": "Failed to fetch data for MSFT after 3 attempts: An unexpected error occurred for MSFT: Alpha Vantage API Information/Demo Key Notice for MSFT: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits.", "GOOGL": "Failed to fetch data for GOOGL after 3 attempts: An unexpected error occurred for GOOGL: Alpha Vantage API Information/Demo Key Notice for GOOGL: We have detected your API key as JWG27I7W1CGKTRHD and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly remove all daily rate limits."}; 248)
+[2025-08-22T08:44:56.069+0000] {local_task_job_runner.py:240} INFO - Task exited with return code 1
+[2025-08-22T08:44:56.083+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2025-08-22T08:44:56.084+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

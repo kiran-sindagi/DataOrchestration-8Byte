@@ -1,0 +1,108 @@
+# docker-compose.yml - Docker Compose configuration for Stock Data Pipeline
+
+version: '3.8'
+
+x-airflow-common: &airflow_common
+  image: apache/airflow:2.9.2
+  env_file:
+    - .env
+  environment:
+    # Airflow Database Connection
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${AIRFLOW_DB_USER}:${AIRFLOW_DB_PASSWORD}@postgres:5432/${AIRFLOW_DB_NAME}
+    # Airflow Executor Configuration
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor # Use LocalExecutor for simplicity in development
+    # Airflow Security (Admin User)
+    AIRFLOW_WEBSERVER_PORT: 8080
+    AIRFLOW_HOME: /opt/airflow
+    # Python dependencies for Airflow image
+    _PIP_ADDITIONAL_REQUIREMENTS: "requests psycopg2-binary pandas python-dotenv"
+    # DAGs and scripts mounted into containers
+    AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+    # Custom timezone for DAGs and logs
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Kolkata
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./scripts:/opt/airflow/scripts # Mount scripts folder for DAG to import
+    - ./logs:/opt/airflow/logs
+    - ./requirements.txt:/opt/airflow/requirements.txt # For Airflow to install additional requirements
+
+# docker-compose.yml
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: stock_pipeline_postgres_1
+    ports:
+      - "5432:5432"
+    env_file:         # <-- ADD THIS SECTION
+      - ./.env        # <-- AND THIS LINE
+    environment:
+      # This part sets the default SUPERUSER for the container, which is fine.
+      # Your init script will use the STOCKS_DB... variables from the .env file
+      # to create the separate, non-superuser for your application.
+      POSTGRES_USER: ${AIRFLOW_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${AIRFLOW_DB_NAME:-airflow}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/initdb:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${AIRFLOW_DB_USER:-postgres} -d ${AIRFLOW_DB_NAME:-airflow}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ... rest of your services ...
+
+  airflow-init:
+    <<: *airflow_common
+    container_name: airflow_init
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        # Wait for postgres to be ready
+        while ! pg_isready -h postgres -p 5432 -U ${AIRFLOW_DB_USER:-postgres} -d ${AIRFLOW_DB_NAME:-airflow}; do
+          echo "Waiting for postgres..."
+          sleep 1
+        done
+        # Initialize Airflow DB
+        airflow db migrate
+        # Create Airflow admin user if not exists
+        airflow users create \
+          --username ${AIRFLOW_USER:-airflow} \
+          --firstname Airflow \
+          --lastname User \
+          --role Admin \
+          --email ${AIRFLOW_EMAIL:-airflow@example.com} \
+          --password ${AIRFLOW_PASSWORD:-airflow} || true
+        echo "Airflow initialization complete."
+    depends_on:
+      postgres:
+        condition: service_healthy # Wait for PostgreSQL to be healthy
+
+  airflow-webserver:
+    <<: *airflow_common
+    container_name: airflow_webserver
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully # Ensure init is done before webserver starts
+
+  airflow-scheduler:
+    <<: *airflow_common
+    container_name: airflow_scheduler
+    command: scheduler
+    depends_on:
+      airflow-webserver:
+        condition: service_healthy # Ensure webserver is up before scheduler starts
+
+volumes:
+  pgdata: # Named volume for PostgreSQL data persistence

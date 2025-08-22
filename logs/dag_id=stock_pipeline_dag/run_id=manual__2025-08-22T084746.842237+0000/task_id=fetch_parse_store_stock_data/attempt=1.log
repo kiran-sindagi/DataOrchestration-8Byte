@@ -1,0 +1,79 @@
+[2025-08-22T08:47:47.217+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2025-08-22T08:47:47.247+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: stock_pipeline_dag.fetch_parse_store_stock_data manual__2025-08-22T08:47:46.842237+00:00 [queued]>
+[2025-08-22T08:47:47.255+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: stock_pipeline_dag.fetch_parse_store_stock_data manual__2025-08-22T08:47:46.842237+00:00 [queued]>
+[2025-08-22T08:47:47.255+0000] {taskinstance.py:2306} INFO - Starting attempt 1 of 3
+[2025-08-22T08:47:47.267+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): fetch_parse_store_stock_data> on 2025-08-22 08:47:46.842237+00:00
+[2025-08-22T08:47:47.278+0000] {logging_mixin.py:188} WARNING - /home/airflow/.local/lib/python3.12/site-packages/airflow/task/task_runner/standard_task_runner.py:61 DeprecationWarning: This process (pid=196) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2025-08-22T08:47:47.279+0000] {standard_task_runner.py:63} INFO - Started process 197 to run task
+[2025-08-22T08:47:47.278+0000] {standard_task_runner.py:90} INFO - Running: ['airflow', 'tasks', 'run', 'stock_pipeline_dag', 'fetch_parse_store_stock_data', 'manual__2025-08-22T08:47:46.842237+00:00', '--job-id', '3', '--raw', '--subdir', 'DAGS_FOLDER/stock_pipeline_dag.py', '--cfg-path', '/tmp/tmpsqxbk8ja']
+[2025-08-22T08:47:47.280+0000] {standard_task_runner.py:91} INFO - Job 3: Subtask fetch_parse_store_stock_data
+[2025-08-22T08:47:47.340+0000] {task_command.py:426} INFO - Running <TaskInstance: stock_pipeline_dag.fetch_parse_store_stock_data manual__2025-08-22T08:47:46.842237+00:00 [running]> on host 28f6d30fd3bf
+[2025-08-22T08:47:47.439+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='stock_pipeline_dag' AIRFLOW_CTX_TASK_ID='fetch_parse_store_stock_data' AIRFLOW_CTX_EXECUTION_DATE='2025-08-22T08:47:46.842237+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2025-08-22T08:47:46.842237+00:00'
+[2025-08-22T08:47:47.440+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2025-08-22T08:47:47.491+0000] {stock_pipeline_dag.py:51} INFO - Starting data pipeline for symbols: ['AAPL', 'MSFT', 'GOOGL']
+[2025-08-22T08:47:47.491+0000] {stock_pipeline_dag.py:52} INFO - Database config: ***:5432/stocks
+[2025-08-22T08:47:47.492+0000] {stock_pipeline_dag.py:58} INFO - Processing AAPL
+[2025-08-22T08:47:47.492+0000] {logging_mixin.py:188} INFO - Fetching data for AAPL (Attempt 1/3)...
+[2025-08-22T08:47:48.571+0000] {stock_pipeline_dag.py:71} ERROR - Failed AAPL: Alpha Vantage API Information/Demo Key Notice for AAPL: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints
+Traceback (most recent call last):
+  File "/opt/airflow/dags/stock_pipeline_dag.py", line 59, in fetch_parse_store_stock_data
+    records = fetch_with_retry(
+              ^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 87, in fetch_with_retry
+    data = fetch_alpha_data(symbol, api_key, outputsize)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 34, in fetch_alpha_data
+    raise ApiLimitError(f"Alpha Vantage API Information/Demo Key Notice for {symbol}: {data['Information']}")
+scripts.stock_retriever.ApiLimitError: Alpha Vantage API Information/Demo Key Notice for AAPL: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints
+[2025-08-22T08:47:48.578+0000] {stock_pipeline_dag.py:58} INFO - Processing MSFT
+[2025-08-22T08:47:48.579+0000] {logging_mixin.py:188} INFO - Fetching data for MSFT (Attempt 1/3)...
+[2025-08-22T08:47:49.365+0000] {stock_pipeline_dag.py:71} ERROR - Failed MSFT: Alpha Vantage API Information/Demo Key Notice for MSFT: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints
+Traceback (most recent call last):
+  File "/opt/airflow/dags/stock_pipeline_dag.py", line 59, in fetch_parse_store_stock_data
+    records = fetch_with_retry(
+              ^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 87, in fetch_with_retry
+    data = fetch_alpha_data(symbol, api_key, outputsize)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 34, in fetch_alpha_data
+    raise ApiLimitError(f"Alpha Vantage API Information/Demo Key Notice for {symbol}: {data['Information']}")
+scripts.stock_retriever.ApiLimitError: Alpha Vantage API Information/Demo Key Notice for MSFT: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints
+[2025-08-22T08:47:49.368+0000] {stock_pipeline_dag.py:58} INFO - Processing GOOGL
+[2025-08-22T08:47:49.368+0000] {logging_mixin.py:188} INFO - Fetching data for GOOGL (Attempt 1/3)...
+[2025-08-22T08:47:49.738+0000] {stock_pipeline_dag.py:71} ERROR - Failed GOOGL: Alpha Vantage API Information/Demo Key Notice for GOOGL: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints
+Traceback (most recent call last):
+  File "/opt/airflow/dags/stock_pipeline_dag.py", line 59, in fetch_parse_store_stock_data
+    records = fetch_with_retry(
+              ^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 87, in fetch_with_retry
+    data = fetch_alpha_data(symbol, api_key, outputsize)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/scripts/stock_retriever.py", line 34, in fetch_alpha_data
+    raise ApiLimitError(f"Alpha Vantage API Information/Demo Key Notice for {symbol}: {data['Information']}")
+scripts.stock_retriever.ApiLimitError: Alpha Vantage API Information/Demo Key Notice for GOOGL: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints
+[2025-08-22T08:47:49.741+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2025-08-22T08:47:49.742+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/stock_pipeline_dag.py", line 75, in fetch_parse_store_stock_data
+    raise RuntimeError(f"Pipeline failed for symbols: {json.dumps(failures)}")
+RuntimeError: Pipeline failed for symbols: {"AAPL": "Alpha Vantage API Information/Demo Key Notice for AAPL: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints", "MSFT": "Alpha Vantage API Information/Demo Key Notice for MSFT: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints", "GOOGL": "Alpha Vantage API Information/Demo Key Notice for GOOGL: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints"}
+[2025-08-22T08:47:49.752+0000] {taskinstance.py:1206} INFO - Marking task as UP_FOR_RETRY. dag_id=stock_pipeline_dag, task_id=fetch_parse_store_stock_data, run_id=manual__2025-08-22T08:47:46.842237+00:00, execution_date=20250822T084746, start_date=20250822T084747, end_date=20250822T084749
+[2025-08-22T08:47:49.761+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 3 for task fetch_parse_store_stock_data (Pipeline failed for symbols: {"AAPL": "Alpha Vantage API Information/Demo Key Notice for AAPL: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints", "MSFT": "Alpha Vantage API Information/Demo Key Notice for MSFT: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints", "GOOGL": "Alpha Vantage API Information/Demo Key Notice for GOOGL: Thank you for using Alpha Vantage! This is a premium endpoint. You may subscribe to any of the premium plans at https://www.alphavantage.co/premium/ to instantly unlock all premium endpoints"}; 197)
+[2025-08-22T08:47:49.778+0000] {local_task_job_runner.py:240} INFO - Task exited with return code 1
+[2025-08-22T08:47:49.793+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2025-08-22T08:47:49.795+0000] {local_task_job_runner.py:222} INFO - ::endgroup::
