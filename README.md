@@ -4,7 +4,7 @@ A repository to submit the assignment which is part of the hiring process of 8By
 
 ### Expected results:
 
-1. Airflow logs:
+1. Airflow:
 	![Image](./airflow_dags.png "Airflow Logs")
 	
 2. Streamlit:
