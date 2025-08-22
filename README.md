@@ -16,7 +16,7 @@ A repository to submit the assignment which is part of the hiring process of 8By
 
 1. Clone the repository
 
-	`git clone https://github.com/kiran-sindagi/DataOrchestration-8Byte.git`
+	`git clone https://github.com/kiran-sindagi/DataOrchestration-8Byte.git .`
 	
 2. Add a .env file
 ```
