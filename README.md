@@ -1,72 +1,58 @@
-Stock Data Pipeline 📈
-This project sets up a minimal, production-ready, and dockerized data pipeline to fetch daily adjusted stock data from Alpha Vantage and store it in PostgreSQL, orchestrated by Apache Airflow.
+# 8Byte technical assessment
 
-🚀 Quickstart
-Copy the example environment file:
+A repository to submit the assignment which is part of the hiring process of 8Byte. The assignment demanded to build an data orchestration pipeline which fetches data from and API endpoint and stores it in PostgresSQL Database. This process is orchestrated to repeat on daily basis using Airflow, a tool by Apache.
 
-cp .env.example .env
+### Expected results:
 
-Set your Alpha Vantage API Key:
-Edit the newly created .env file and replace YOUR_ALPHA_VANTAGE_API_KEY with your actual API key from Alpha Vantage. This key is required for the pipeline to function.
+1. Airflow logs:
+	![Image](./airflow_dags.png "Airflow Logs")
+	
+2. Streamlit:
+ 	![Image](./streamlit.png "Airflow Logs")
+ 	
+ 	
 
-Bring up the services:
+## Steps to run this pipeline:
 
-docker compose up --build -d
+1. Clone the repository
 
-This command will:
+	`git clone https://github.com/kiran-sindagi/DataOrchestration-8Byte.git`
+	
+2. Add a .env file
+```
+ALPHA_VANTAGE_KEY=YOUR_ALPHA_VANTAGE_API_KEY
 
-Build the Airflow image (if necessary) and start all services in detached mode.
+STOCK_SYMBOLS=SYMBOL_OF_A_COMPANY_STOCK #example AAPL for Apple
 
-Initialize the PostgreSQL databases for both Airflow and your stock data.
+AIRFLOW_USER=YOUR_USERNAME #Set any username, you will have to use it in the airflow UI dashboard
+AIRFLOW_PASSWORD=YOUR_PASSWORD
+AIRFLOW_EMAIL=YOUR_MAIL
 
-Create the Airflow admin user.
+STOCKS_DB_HOST=postgres
+STOCKS_DB_PORT=5432 #any port which is not in use
+STOCKS_DB_NAME=YOUR_DB_NAME
+STOCKS_DB_USER=YOUR_DB_USER
+STOCKS_DB_PASSWORD=YOUR_DB_PASSWORD
 
-Access Airflow UI:
-Open your web browser and navigate to http://localhost:8080.
-Log in using the credentials defined in your .env file (default: airflow/airflow).
+AIRFLOW_DB_USER=YOUR_AIRFLOW_DB_USER
+AIRFLOW_DB_PASSWORD=YOUR_AIRFLOW_DB_PASSWORD
+AIRFLOW_DB_NAME=YOUR_AIRFLOW_DB_NAME
+DAG_SCHEDULE=@daily #or @hourly
+```
 
-Enable the DAG:
-In the Airflow UI, find the stock_pipeline_dag and toggle it to ON. The DAG will run according to its schedule (default: @daily, around midnight UTC). You can also trigger it manually.
+2. Build
 
-Verify data in PostgreSQL:
-Once the DAG has run successfully, you can verify the data in the stocks database:
+	Make sure you have docker desktop open on your device.
+	
+	`docker-compose build`
+3. Run
 
-docker exec -it stock_pipeline_postgres_1 psql -U ${STOCKS_DB_USER:-stocks_user} -d ${STOCKS_DB_NAME:-stocks} -c \
-  "select symbol, ts, close, volume, ingested_at from market.stock_prices order by ts desc limit 10;"
+	`docker-compose up`
+	
+### Now the pipeline is up and running
 
-(Note: stock_pipeline_postgres_1 might vary slightly; use docker ps to get the exact container name if needed.)
+- The airflow dashboard is running on port 8080
+- The streamlit app is running on port 8501
 
-📝 Notes
-Alpha Vantage Rate Limits
-Alpha Vantage has strict rate limits: typically 5 requests per minute and 500 requests per day for free API keys.
-This pipeline's stock_retriever.py is designed to handle this by:
 
-Implementing exponential backoff and retries for network requests.
-
-Raising a RuntimeError if the API response contains "Note" (indicating a rate limit hit) or "Information" (indicating a demo key limitation). Airflow will then retry the task based on its configuration.
-
-Customizing Schedule and Symbols
-Schedule: To change the DAG's schedule, modify the DAG_SCHEDULE variable in your .env file (e.g., DAG_SCHEDULE=0 * * * * for hourly runs). Remember to restart your Airflow scheduler and webserver for changes to take effect:
-
-docker compose restart airflow-webserver airflow-scheduler
-
-Symbols: To add or remove stock symbols, modify the STOCK_SYMBOLS variable in your .env file (e.g., STOCK_SYMBOLS=AAPL,MSFT,GOOG,AMZN,NVDA). The pipeline will automatically pick up these changes on the next DAG run.
-
-Idempotent Upserts
-The upsert_postgres.py script uses ON CONFLICT (symbol, ts) DO UPDATE SET .... This ensures that if the DAG runs multiple times for the same data, existing records are updated, preventing duplicate entries and maintaining data integrity.
-
-🛠️ Troubleshooting
-ALPHA_VANTAGE_KEY Missing: If you forget to set ALPHA_VANTAGE_KEY in .env, the stock_retriever.py script will fail with an error indicating the key is missing or invalid.
-
-Alpha Vantage "Note" / "Information": These messages often signify rate limit issues or using a demo API key which has very limited functionality. The stock_retriever script specifically checks for these and raises an error, triggering Airflow retries. Wait some time and the DAG should succeed once the rate limit resets.
-
-DB Connection Issues: Ensure the postgres service is running and healthy. Check the logs of airflow-webserver and airflow-scheduler for database connection errors.
-
-Resetting Volumes: If you want to clear all Airflow and PostgreSQL data (e.g., for a clean start), run:
-
-docker compose down -v
-
-This will remove the named volumes (pgdata and Airflow's internal volumes), effectively wiping the database and Airflow metadata. Then, run docker compose up --build -d again.
-
-License
-This project is open-source and available under the MIT License.
+## Thankyou

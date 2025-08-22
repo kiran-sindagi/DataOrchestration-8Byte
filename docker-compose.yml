@@ -22,7 +22,6 @@ x-airflow-common: &airflow_common
     AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Kolkata
   volumes:
     - ./dags:/opt/airflow/dags
-    - ./scripts:/opt/airflow/scripts # Mount scripts folder for DAG to import
     - ./logs:/opt/airflow/logs
     - ./requirements.txt:/opt/airflow/requirements.txt # For Airflow to install additional requirements
 
@@ -40,14 +39,14 @@ services:
       # This part sets the default SUPERUSER for the container, which is fine.
       # Your init script will use the STOCKS_DB... variables from the .env file
       # to create the separate, non-superuser for your application.
-      POSTGRES_USER: ${AIRFLOW_DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:-postgres}
-      POSTGRES_DB: ${AIRFLOW_DB_NAME:-airflow}
+      POSTGRES_USER: ${AIRFLOW_DB_USER}
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      POSTGRES_DB: ${AIRFLOW_DB_NAME}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./postgres/initdb:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${AIRFLOW_DB_USER:-postgres} -d ${AIRFLOW_DB_NAME:-airflow}"]
+      test: ["CMD-SHELL", "pg_isready -U ${AIRFLOW_DB_USER} -d ${AIRFLOW_DB_NAME}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -62,7 +61,7 @@ services:
       - -c
       - |
         # Wait for postgres to be ready
-        while ! pg_isready -h postgres -p 5432 -U ${AIRFLOW_DB_USER:-postgres} -d ${AIRFLOW_DB_NAME:-airflow}; do
+        while ! pg_isready -h postgres -p 5432 -U ${AIRFLOW_DB_USER} -d ${AIRFLOW_DB_NAME}; do
           echo "Waiting for postgres..."
           sleep 1
         done
@@ -70,12 +69,12 @@ services:
         airflow db migrate
         # Create Airflow admin user if not exists
         airflow users create \
-          --username ${AIRFLOW_USER:-airflow} \
+          --username ${AIRFLOW_USER} \
           --firstname Airflow \
           --lastname User \
           --role Admin \
           --email ${AIRFLOW_EMAIL:-airflow@example.com} \
-          --password ${AIRFLOW_PASSWORD:-airflow} || true
+          --password ${AIRFLOW_PASSWORD} || true
         echo "Airflow initialization complete."
     depends_on:
       postgres:
@@ -103,6 +102,17 @@ services:
     depends_on:
       airflow-webserver:
         condition: service_healthy # Ensure webserver is up before scheduler starts
+  
+  streamlit-app:
+    build: . # Tells Docker Compose to build the image from the Dockerfile in this directory
+    container_name: streamlit_dashboard
+    ports:
+      - "8501:8501" # Maps your computer's port 8501 to the container's port 8501
+    env_file:
+      - ./.env # Loads the .env file so the app can get DB credentials
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   pgdata: # Named volume for PostgreSQL data persistence
