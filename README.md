@@ -1,5 +1,3 @@
-# 8Byte technical assessment
-
 A repository to submit the assignment which is part of the hiring process of 8Byte. The assignment demanded to build an data orchestration pipeline which fetches data from and API endpoint and stores it in PostgresSQL Database. This process is orchestrated to repeat on daily basis using Airflow, a tool by Apache.
 
 ### Expected results:
